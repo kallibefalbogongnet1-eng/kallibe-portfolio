@@ -392,16 +392,27 @@ function updateAdminUI() {
 }
 
 function renderCharts(stats) {
-  if (!window.Chart) return;
-  const lineCtx = document.getElementById('lineChart')?.getContext('2d');
-  const doughnutCtx = document.getElementById('doughnutChart')?.getContext('2d');
-  if (!lineCtx || !doughnutCtx) return;
+  if (!window.Chart) {
+    setTimeout(() => renderCharts(stats), 250);
+    return;
+  }
 
-  if (lineChartInstance) lineChartInstance.destroy();
-  if (doughnutChartInstance) doughnutChartInstance.destroy();
+  const lineCanvas = document.getElementById('lineChart');
+  const doughnutCanvas = document.getElementById('doughnutChart');
+  if (!lineCanvas || !doughnutCanvas) return;
 
-  const total = (Number(stats.total) || ((Number(stats.diplomas)||0) + (Number(stats.certificates)||0) + (Number(stats.projects)||0))) + (Number(stats.images)||0);
-  lineChartInstance = new Chart(lineCtx, {
+  const existingLine = window.Chart.getChart ? window.Chart.getChart(lineCanvas) : lineChartInstance;
+  const existingDoughnut = window.Chart.getChart ? window.Chart.getChart(doughnutCanvas) : doughnutChartInstance;
+  if (existingLine) existingLine.destroy();
+  if (existingDoughnut) existingDoughnut.destroy();
+
+  const nDip = Number(stats?.diplomas) || 0;
+  const nCert = Number(stats?.certificates) || 0;
+  const nProj = Number(stats?.projects) || 0;
+  const nImg = Number(stats?.images) || 0;
+  const total = (Number(stats?.total) || (nDip + nCert + nProj)) + nImg;
+
+  lineChartInstance = new window.Chart(lineCanvas.getContext('2d'), {
     type: 'line',
     data: {
       labels: ['Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'],
@@ -416,38 +427,41 @@ function renderCharts(stats) {
           total
         ],
         borderColor: '#38bdf8',
-        backgroundColor: 'rgba(56, 189, 248, 0.14)',
+        backgroundColor: 'rgba(56, 189, 248, 0.16)',
+        borderWidth: 2,
+        pointRadius: 3,
         tension: 0.35,
         fill: true
       }]
     },
     options: {
       responsive: true,
+      maintainAspectRatio: false,
       plugins: { legend: { labels: { color: '#cbd5e1' } } },
       scales: {
-        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
-        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.12)' } },
+        y: { beginAtZero: true, ticks: { color: '#94a3b8', precision: 0 }, grid: { color: 'rgba(148,163,184,0.12)' } }
       }
     }
   });
 
-  doughnutChartInstance = new Chart(doughnutCtx, {
+  doughnutChartInstance = new window.Chart(doughnutCanvas.getContext('2d'), {
     type: 'doughnut',
     data: {
       labels: ['Diplômes', 'Certificats', 'Applications', 'Images'],
       datasets: [{
-        data: [Number(stats.diplomas)||0, Number(stats.certificates)||0, Number(stats.projects)||0, Number(stats.images)||0],
+        data: [nDip, nCert, nProj, nImg],
         backgroundColor: ['#10b981', '#2563eb', '#f59e0b', '#38bdf8'],
         borderWidth: 0
       }]
     },
     options: {
       responsive: true,
-      plugins: { legend: { labels: { color: '#cbd5e1' } } }
+      maintainAspectRatio: false,
+      plugins: { legend: { position: 'bottom', labels: { color: '#cbd5e1' } } }
     }
   });
 }
-
 const itemCategory = document.getElementById('itemCategory');
 const urlFieldGroup = document.getElementById('urlFieldGroup');
 const fileFieldGroup = document.getElementById('fileFieldGroup');

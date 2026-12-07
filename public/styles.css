@@ -518,3 +518,13 @@ body {
   .orbit-ring-wrap { width: 276px; height: 276px; }
   .orbit-photo-circle { width: 170px; height: 170px; }
 }
+.chart-box {
+  min-height: 310px;
+  display: flex;
+  flex-direction: column;
+}
+.chart-box canvas {
+  width: 100% !important;
+  height: 240px !important;
+  max-height: 240px;
+}
