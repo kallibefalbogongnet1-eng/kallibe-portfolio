@@ -304,7 +304,7 @@ function updateAdminUI() {
   document.getElementById('kpiDiplomas').textContent = stats.diplomas;
   document.getElementById('kpiCerts').textContent = stats.certificates;
   document.getElementById('kpiProjects').textContent = stats.projects;
-  document.getElementById('kpiTotal').textContent = stats.total + stats.images;
+  const nDip = Number(stats.diplomas) || 0; const nCert = Number(stats.certificates) || 0; const nProj = Number(stats.projects) || 0; const nImg = Number(stats.images) || 0; document.getElementById('kpiDiplomas').textContent = nDip; document.getElementById('kpiCerts').textContent = nCert; document.getElementById('kpiProjects').textContent = nProj; document.getElementById('kpiTotal').textContent = (Number(stats.total) || (nDip + nCert + nProj)) + nImg;
 
   const allRows = [
     ...images.map(img => ({
@@ -400,7 +400,7 @@ function renderCharts(stats) {
   if (lineChartInstance) lineChartInstance.destroy();
   if (doughnutChartInstance) doughnutChartInstance.destroy();
 
-  const total = stats.total + stats.images;
+  const total = (Number(stats.total) || ((Number(stats.diplomas)||0) + (Number(stats.certificates)||0) + (Number(stats.projects)||0))) + (Number(stats.images)||0);
   lineChartInstance = new Chart(lineCtx, {
     type: 'line',
     data: {
@@ -436,7 +436,7 @@ function renderCharts(stats) {
     data: {
       labels: ['Diplômes', 'Certificats', 'Applications', 'Images'],
       datasets: [{
-        data: [stats.diplomas, stats.certificates, stats.projects, stats.images],
+        data: [Number(stats.diplomas)||0, Number(stats.certificates)||0, Number(stats.projects)||0, Number(stats.images)||0],
         backgroundColor: ['#10b981', '#2563eb', '#f59e0b', '#38bdf8'],
         borderWidth: 0
       }]
@@ -493,7 +493,7 @@ addItemForm?.addEventListener('submit', async (e) => {
       if (!url_or_data) throw new Error('Ajoute un lien URL valide.');
     } else {
       const file = itemFile.files[0];
-      if (!file) throw new Error('Choisis un fichier depuis ton dossier.');
+      if (!file) throw new Error('Sélectionne d’abord un fichier (image ou PDF) avec Choisir un fichier.');
       if (file.size > 3 * 1024 * 1024) throw new Error('Fichier trop lourd (max 3 Mo).');
       url_or_data = await readFileAsDataUrl(file);
       file_name = file.name;
