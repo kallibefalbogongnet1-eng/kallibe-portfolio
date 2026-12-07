@@ -234,7 +234,7 @@ function renderPublicPortfolio() {
   if (heroAvatar) {
     if (heroImage?.image_data) {
       heroAvatar.src = heroImage.image_data;
-      heroAvatar.alt = heroImage.title || 'Kal-Libe Falbo Gongnet';
+      heroAvatar.alt = '';
       heroAvatar.style.display = 'block';
     } else {
       heroAvatar.removeAttribute('src');

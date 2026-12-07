@@ -14,7 +14,7 @@
 html { scroll-behavior: smooth; }
 
 body {
-  font-family: 'Manrope', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
   background: radial-gradient(circle at 15% 10%, rgba(37, 99, 235, 0.14), transparent 38%), var(--bg);
   color: var(--text);
   overflow-x: hidden;
@@ -47,7 +47,7 @@ body {
 
 .container { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
 .hidden { display: none !important; }
-.mono-label, .mono-badge { font-family: 'Space Mono', monospace; font-size: 0.76rem; letter-spacing: 0.08em; }
+.mono-label, .mono-badge { font-family: 'JetBrains Mono', monospace; font-size: 0.76rem; letter-spacing: 0.08em; }
 .mono-badge { color: var(--sky); display: inline-block; margin-bottom: 8px; }
 .text-cobalt { color: var(--sky); }
 .text-link { color: var(--sky); text-decoration: underline; }
@@ -78,7 +78,7 @@ body {
   background: linear-gradient(135deg, rgba(37, 99, 235, 0.22), rgba(245, 158, 11, 0.14));
   border: 1px solid rgba(56, 189, 248, 0.36);
   color: #fff;
-  font-family: 'Syne', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 0.88rem;
   font-weight: 800;
   letter-spacing: 0.05em;
@@ -122,7 +122,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  font-family: 'Space Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 0.74rem;
   color: var(--sky);
   background: rgba(37, 99, 235, 0.12);
@@ -134,7 +134,7 @@ body {
 .pulse-blue { width: 8px; height: 8px; border-radius: 50%; background: var(--sky); box-shadow: 0 0 10px var(--sky); }
 
 .hero-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: clamp(2.5rem, 5.4vw, 4.3rem);
   line-height: 1.03;
   font-weight: 800;
@@ -194,11 +194,11 @@ body {
   animation: spinOrbit 26s linear infinite;
 }
 .orbit-text {
-  font-family: 'Space Mono', monospace;
-  font-size: 12.5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
   font-weight: 700;
   fill: var(--sky);
-  letter-spacing: 0.4px;
+  letter-spacing: 0.15px;
 }
 @keyframes spinOrbit {
   from { transform: rotate(0deg); }
@@ -222,7 +222,7 @@ body {
 }
 .orbit-meta {
   text-align: center;
-  font-family: 'Space Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 0.78rem;
   color: var(--muted);
 }
@@ -240,7 +240,7 @@ body {
   border-radius: 12px; padding: 20px; display: flex; flex-direction: column; gap: 6px;
 }
 .bento-box .mono-label { color: var(--muted); }
-.bento-box strong { font-family: 'Syne', sans-serif; font-size: 1.25rem; }
+.bento-box strong { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 1.25rem; }
 .bento-box p { font-size: 0.84rem; color: var(--muted); }
 .accent-amber { border-color: rgba(245, 158, 11, 0.45); }
 .accent-amber strong { color: var(--amber); }
@@ -249,7 +249,7 @@ body {
 .section { padding: 54px 24px; }
 .section-header { margin-bottom: 28px; }
 .section-header h2 {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: clamp(1.9rem, 4vw, 2.9rem);
   font-weight: 800;
   margin-bottom: 8px;
@@ -263,7 +263,7 @@ body {
   transition: border-color 0.2s, transform 0.2s;
 }
 .project-card:hover { border-color: var(--sky); transform: translateY(-2px); }
-.project-num { font-family: 'Space Mono', monospace; font-size: 1.3rem; color: var(--amber); font-weight: 700; }
+.project-num { font-family: 'JetBrains Mono', monospace; font-size: 1.3rem; color: var(--amber); font-weight: 700; }
 .project-card h3 { font-size: 1.2rem; margin: 6px 0; }
 .project-card p { color: var(--muted); font-size: 0.92rem; }
 .project-link { color: var(--sky); font-weight: 700; text-decoration: none; font-size: 0.9rem; }
@@ -271,7 +271,7 @@ body {
 .skills-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
 .skill-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
 .skill-head {
-  font-family: 'Space Mono', monospace; font-size: 0.78rem; color: var(--amber);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--amber);
   padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border);
 }
 .skill-line { padding: 9px 0; border-bottom: 1px solid rgba(148, 163, 184, 0.08); }
@@ -307,7 +307,7 @@ body {
   padding-bottom: 14px;
 }
 .cert-large-org {
-  font-family: 'Space Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 0.78rem;
   font-weight: 700;
   text-transform: uppercase;
@@ -315,7 +315,7 @@ body {
   margin-bottom: 4px;
 }
 .cert-large-title {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 1.45rem;
   font-weight: 800;
   color: #0f172a;
@@ -323,7 +323,7 @@ body {
 }
 .cert-large-holder { font-size: 0.95rem; font-weight: 700; color: #334155; margin-top: 6px; }
 .cert-large-badge {
-  font-family: 'Space Mono', monospace;
+  font-family: 'JetBrains Mono', monospace;
   font-size: 0.7rem;
   font-weight: 700;
   background: #dbeafe;
@@ -350,7 +350,7 @@ body {
   display: grid; grid-template-columns: 1fr 1.1fr; gap: 32px;
   background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px;
 }
-.contact-info h2 { font-family: 'Syne', sans-serif; font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.1; margin-bottom: 12px; }
+.contact-info h2 { font-family: 'Plus Jakarta Sans', sans-serif; font-size: clamp(1.8rem, 3.6vw, 2.6rem); line-height: 1.1; margin-bottom: 12px; }
 .contact-info p { color: var(--muted); margin-bottom: 20px; }
 .contact-channels { display: flex; flex-direction: column; gap: 10px; }
 .channel-item {
@@ -362,7 +362,7 @@ body {
 .channel-item strong { color: var(--sky); font-weight: 600; }
 
 .contact-form { display: flex; flex-direction: column; gap: 10px; }
-.contact-form label { font-family: 'Space Mono', monospace; font-size: 0.74rem; color: var(--muted); }
+.contact-form label { font-family: 'JetBrains Mono', monospace; font-size: 0.74rem; color: var(--muted); }
 .contact-form input, .contact-form textarea {
   width: 100%; padding: 12px 14px; border-radius: 8px;
   background: var(--bg); border: 1px solid var(--border); color: var(--text); font-family: inherit;
@@ -390,7 +390,7 @@ body {
   gap: 12px;
 }
 .footer-brand strong {
-  font-family: 'Syne', sans-serif;
+  font-family: 'Plus Jakarta Sans', sans-serif;
   font-size: 1rem;
   letter-spacing: 0.04em;
   display: block;
@@ -440,7 +440,7 @@ body {
   background: var(--surface); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 14px;
   padding: 24px; max-width: 390px; width: 100%;
 }
-.modal-box h3 { font-family: 'Syne', sans-serif; margin: 6px 0; }
+.modal-box h3 { font-family: 'Plus Jakarta Sans', sans-serif; margin: 6px 0; }
 .modal-box p { color: var(--muted); font-size: 0.9rem; margin-bottom: 16px; }
 .modal-box input {
   width: 100%; padding: 11px 14px; border-radius: 8px;
@@ -467,7 +467,7 @@ body {
   background: #0b101b; border-right: 1px solid var(--border);
   padding: 22px 16px; display: flex; flex-direction: column; justify-content: space-between;
 }
-.admin-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1.05rem; color: #fff; margin-bottom: 4px; }
+.admin-logo { font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.05rem; color: #fff; margin-bottom: 4px; }
 .admin-sub { font-size: 0.8rem; color: var(--muted); margin-bottom: 20px; }
 .admin-nav { list-style: none; display: flex; flex-direction: column; gap: 8px; }
 .admin-nav li { padding: 10px 12px; border-radius: 8px; color: var(--muted); font-size: 0.9rem; }
@@ -480,7 +480,7 @@ body {
 .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 22px; }
 .kpi-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
 .kpi-box span { font-size: 0.82rem; color: var(--muted); }
-.kpi-box strong { display: block; font-size: 2rem; margin: 6px 0 2px; font-family: 'Syne', sans-serif; }
+.kpi-box strong { display: block; font-size: 2rem; margin: 6px 0 2px; font-family: 'Plus Jakarta Sans', sans-serif; }
 .kpi-box small { color: var(--muted); font-size: 0.78rem; }
 .c-green { color: #10b981; }
 .c-blue { color: #3b82f6; }
