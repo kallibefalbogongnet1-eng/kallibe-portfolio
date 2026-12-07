@@ -1,253 +1,291 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>kallibe_ — Ingénieur Logiciel &amp; Développeur Web</title>
+  <title>KAL-LIBE FALBO // Software Engineer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&family=Syne:wght@700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
-<body>
+<body class="no-select">
   <canvas id="threeCanvas" class="three-bg"></canvas>
 
-  <header class="navbar">
-    <div class="container nav-inner">
-      <button id="kallibeTrigger" class="brand-btn" type="button" title="Cliquez 3 fois pour ouvrir l'Admin">
-        kallibe<span class="brand-cursor">_</span>
+  <!-- Navbar flottante décorée -->
+  <header class="nav-wrapper">
+    <div class="nav-pill">
+      <button id="kallibeTrigger" class="brand-badge" type="button" title="KAL-LIBE FALBO">
+        <span class="brand-diamond">◆</span>
+        <span class="brand-name">KAL-LIBE FALBO</span>
       </button>
 
       <nav class="nav-links">
-        <a href="#projets"><span>01</span> Projets</a>
-        <a href="#competences"><span>02</span> Compétences</a>
-        <a href="#certificats"><span>03</span> Certifs</a>
-        <a href="#diplomes"><span>04</span> Diplômes</a>
-        <a href="#galerie"><span>05</span> Photos</a>
-        <a href="#contact" class="nav-cta">Parlons-en</a>
+        <a href="#projets">Projets</a>
+        <a href="#competences">Stack</a>
+        <a href="#certificats">Certifs</a>
+        <a href="#diplomes">Diplômes</a>
       </nav>
+
+      <a href="#contact" class="nav-action">Contact ↗</a>
     </div>
   </header>
 
   <main id="portfolioView">
+    <!-- HERO -->
     <section class="hero container">
       <div class="hero-left">
-        <div class="status-line">
-          <span class="status-dot"></span>
-          <span>DISPONIBLE • SUR SITE OU À DISTANCE • +23586265400</span>
+        <div class="tech-tag">
+          <span class="pulse-blue"></span>
+          <span>INGÉNIEUR LOGICIEL • FULL-STACK &amp; CLOUD • +23586265400</span>
         </div>
-        <p class="hero-name">KAL-LIBE FALBO GONGNET</p>
+
         <h1 class="hero-title">
-          JE CONÇOIS DES <span class="stroke-lime">SITES</span><br />
-          ET DES <span class="stroke-lime">APPLIS</span><br />
-          QUI <span class="text-lime">PERFORMANTS.</span>
+          KAL-LIBE<br />
+          <span class="gradient-cobalt">FALBO GONGNET</span>
         </h1>
-        <p class="hero-desc">
-          Développeur logiciel &amp; web full-stack. Applications connectées à PostgreSQL (Neon),
-          interfaces fluides et outils sur mesure — <span class="alias-tag">alias kallibe</span>
+
+        <p class="hero-lead">
+          Conception d'applications web, logiciels de bureau et bases de données haute fiabilité avec Node.js, PostgreSQL (Neon), Oracle et C++.
         </p>
 
-        <div class="hero-actions">
-          <a href="#projets" class="btn-lime">Explorer mes projets ↓</a>
-          <a href="#contact" class="btn-outline">Me contacter</a>
-          <a href="https://github.com/kallibefalbogongnet1-eng/" target="_blank" rel="noreferrer" class="btn-ghost">GitHub ↗</a>
-          <a href="https://www.linkedin.com/in/falbo-gongnet-kal-lib%C3%A9-52b09238b/" target="_blank" rel="noreferrer" class="btn-ghost">LinkedIn ↗</a>
+        <div class="hero-cta-row">
+          <a href="#projets" class="btn-cobalt">Voir mes réalisations ↓</a>
+          <a href="https://wa.me/23586265400" target="_blank" rel="noreferrer" class="btn-steel">WhatsApp • +23586265400</a>
+          <a href="https://github.com/kallibefalbogongnet1-eng/" target="_blank" rel="noreferrer" class="btn-icon-link">GitHub ↗</a>
+          <a href="https://www.linkedin.com/in/falbo-gongnet-kal-lib%C3%A9-52b09238b/" target="_blank" rel="noreferrer" class="btn-icon-link">LinkedIn ↗</a>
         </div>
       </div>
 
       <div class="hero-right">
-        <div class="profile-card">
-          <div class="avatar-ring">
-            <img id="heroAvatar" src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=80" alt="Kal-Libe Falbo Gongnet" />
-          </div>
-          <div class="profile-meta">
-            <strong>Kal-Libe Falbo Gongnet</strong>
-            <span>Software &amp; Web Developer</span>
-            <div class="profile-links">
-              <a href="https://github.com/kallibefalbogongnet1-eng/" target="_blank" rel="noreferrer">GitHub</a>
-              <span>•</span>
-              <a href="https://www.linkedin.com/in/falbo-gongnet-kal-lib%C3%A9-52b09238b/" target="_blank" rel="noreferrer">LinkedIn</a>
+        <div class="orbit-card">
+          <div class="orbit-ring-wrap">
+            <svg class="orbit-svg" viewBox="0 0 320 320" aria-hidden="true">
+              <defs>
+                <path id="orbitTextPath" d="M 160, 160 m -138, 0 a 138,138 0 1,1 276,0 a 138,138 0 1,1 -276,0" />
+              </defs>
+              <text class="orbit-text">
+                <textPath href="#orbitTextPath" startOffset="0%" textLength="864">
+                  KAL-LIBE FALBO GONGNET • {node.js, postgresql, oracle, html, css, c, c++, Data analyst &amp; excel (VBA), visual programming (&amp; création des applications bureaux), python} •
+                </textPath>
+              </text>
+            </svg>
+
+            <div class="orbit-photo-circle">
+              <img id="heroAvatar" src="" alt="Kal-Libe Falbo Gongnet" />
             </div>
+          </div>
+
+          <div class="orbit-meta">
+            <span>KAL-LIBE FALBO GONGNET</span>
+            <strong>+23586265400</strong>
           </div>
         </div>
       </div>
     </section>
 
-    <div class="marquee-strip">
-      <div class="marquee-track">
-        <span>BUILD ✦ GROW ✦ SHIP ✦ NODE.JS ✦ EXPRESS ✦ NEON POSTGRESQL ✦ GSAP ✦ THREE.JS ✦</span>
-        <span>BUILD ✦ GROW ✦ SHIP ✦ NODE.JS ✦ EXPRESS ✦ NEON POSTGRESQL ✦ GSAP ✦ THREE.JS ✦</span>
+    <!-- COMPTEURS BENTO -->
+    <section class="bento-stats container">
+      <div class="bento-box">
+        <span class="mono-label">01 / BACKEND &amp; DB</span>
+        <strong>Node.js + Neon</strong>
+        <p>API REST, PostgreSQL &amp; Oracle</p>
       </div>
-    </div>
-
-    <section class="mini-kpis container">
-      <div class="mini-card">
-        <small>ARCHITECTURE</small>
-        <strong>Node.js • HTML/CSS/JS</strong>
-        <span>connecté à Neon &amp; Vercel</span>
-      </div>
-      <div class="mini-card">
-        <small>APPLICATIONS</small>
+      <div class="bento-box">
+        <span class="mono-label">02 / APPLICATIONS</span>
         <strong id="heroCountProjects">0 projets</strong>
-        <span>liens actifs &amp; déployés</span>
+        <p>Web &amp; applications de bureau</p>
       </div>
-      <div class="mini-card">
-        <small>CERTIFICATS &amp; DIPLÔMES</small>
+      <div class="bento-box">
+        <span class="mono-label">03 / CERTIFICATIONS</span>
         <strong id="heroCountCerts">0 validés</strong>
-        <span>fichiers vérifiables</span>
+        <p>Diplômes &amp; certificats officiels</p>
       </div>
-      <div class="mini-card highlight-pink">
-        <small>CONTACT DIRECT</small>
+      <div class="bento-box accent-amber">
+        <span class="mono-label">04 / LIGNE DIRECTE</span>
         <strong>+23586265400</strong>
-        <span>appel, WhatsApp &amp; missions</span>
+        <p>Disponible pour vos projets</p>
       </div>
     </section>
 
+    <!-- PROJETS -->
     <section id="projets" class="section container">
-      <div class="section-kicker">01 / APPLICATIONS &amp; PROJETS</div>
-      <h2 class="section-title">Des apps <span class="text-lime">concrètes.</span></h2>
-      <p class="section-sub">Retrouve mes applications en ligne ainsi que mes dépôts sur <a class="inline-link" href="https://github.com/kallibefalbogongnet1-eng/" target="_blank" rel="noreferrer">GitHub</a>.</p>
+      <div class="section-header">
+        <span class="mono-badge">[ 01 — APPLICATIONS ]</span>
+        <h2>Projets &amp; <span class="text-cobalt">Déploiements</span></h2>
+      </div>
       <div id="projectsGrid" class="projects-grid"></div>
     </section>
 
+    <!-- STACK TECHNIQUE -->
     <section id="competences" class="section container">
-      <div class="section-kicker">02 / COMPÉTENCES</div>
-      <h2 class="section-title">Par couche, <span class="stroke-lime">prouvé</span></h2>
-      <p class="section-sub">Maîtrise structurée de l'interface utilisateur jusqu'à la base de données et au déploiement.</p>
+      <div class="section-header">
+        <span class="mono-badge">[ 02 — ARCHITECTURE ]</span>
+        <h2>Compétences <span class="text-cobalt">Techniques</span></h2>
+        <p>Maîtrise complète du développement applicatif, des bases de données et de la programmation système.</p>
+      </div>
 
       <div class="skills-grid">
-        <div class="skill-col">
-          <h3>INTERFACE</h3>
-          <div class="skill-item"><strong>HTML5 / CSS3 / GSAP</strong><small>↳ Layouts propres &amp; animations fluides</small></div>
-          <div class="skill-item"><strong>JavaScript / Three.js</strong><small>↳ Scènes 3D &amp; composants interactifs</small></div>
-          <div class="skill-item"><strong>Visual Basic (.NET)</strong><small>↳ Applications desktop Windows Forms</small></div>
+        <div class="skill-card">
+          <div class="skill-head">FRONTEND &amp; DESKTOP</div>
+          <div class="skill-line"><strong>HTML5 / CSS3 / GSAP</strong><span>Interfaces réactives &amp; animations fluides</span></div>
+          <div class="skill-line"><strong>JavaScript / Three.js</strong><span>Rendu 3D &amp; logique interactive</span></div>
+          <div class="skill-line"><strong>Visual Programming</strong><span>Applications de bureau (.NET / VB)</span></div>
         </div>
-        <div class="skill-col">
-          <h3>BACKEND</h3>
-          <div class="skill-item"><strong>Node.js / Express</strong><small>↳ API REST &amp; routes sécurisées</small></div>
-          <div class="skill-item"><strong>Java &amp; C</strong><small>↳ Programmation orientée objet &amp; système</small></div>
-          <div class="skill-item"><strong>Python</strong><small>↳ Scripts, traitement &amp; automatisation</small></div>
+        <div class="skill-card">
+          <div class="skill-head">BACKEND &amp; SYSTÈMES</div>
+          <div class="skill-line"><strong>Node.js / Express</strong><span>Serveurs API &amp; architecture backend</span></div>
+          <div class="skill-line"><strong>Java &amp; C</strong><span>Programmation orientée objet &amp; système</span></div>
+          <div class="skill-line"><strong>Python</strong><span>Automatisation, scripts &amp; traitement</span></div>
         </div>
-        <div class="skill-col">
-          <h3>DONNÉES &amp; CLOUD</h3>
-          <div class="skill-item"><strong>PostgreSQL (Neon)</strong><small>↳ Persistance cloud relationnelle</small></div>
-          <div class="skill-item"><strong>SQLite / SQL Server / Oracle</strong><small>↳ Requêtes SQL &amp; modélisation</small></div>
-          <div class="skill-item"><strong>GitHub &amp; Vercel</strong><small>↳ Contrôle de version &amp; mise en ligne</small></div>
+        <div class="skill-card">
+          <div class="skill-head">DATA &amp; INFRASTRUCTURE</div>
+          <div class="skill-line"><strong>PostgreSQL (Neon)</strong><span>Base de données relationnelle cloud</span></div>
+          <div class="skill-line"><strong>Oracle / SQLite / SQL Server</strong><span>Requêtes, schémas &amp; intégrité</span></div>
+          <div class="skill-line"><strong>GitHub &amp; Vercel</strong><span>Déploiement &amp; gestion de version</span></div>
         </div>
-        <div class="skill-col">
-          <h3>IA &amp; DATA</h3>
-          <div class="skill-item"><strong>Fondamentaux IA</strong><small>↳ Concepts, prompts &amp; workflows</small></div>
-          <div class="skill-item"><strong>Excel &amp; Data Viz</strong><small>↳ Tableaux de bord &amp; macros</small></div>
-          <div class="skill-item"><strong>Cybersécurité</strong><small>↳ Sensibilisation &amp; bonnes pratiques</small></div>
+        <div class="skill-card">
+          <div class="skill-head">LANGAGE C++ &amp; DATA</div>
+          <div class="skill-line"><strong>Langage C++</strong><span>POO, structures de données &amp; performance</span></div>
+          <div class="skill-line"><strong>Data Analyst &amp; Excel (VBA)</strong><span>Tableaux de bord, analyses &amp; macros</span></div>
+          <div class="skill-line"><strong>Intelligence Artificielle</strong><span>Fondamentaux &amp; intégration appliquée</span></div>
         </div>
       </div>
     </section>
 
+    <!-- CERTIFICATS -->
     <section id="certificats" class="section container">
-      <div class="section-kicker">03 / CERTIFICATIONS</div>
-      <h2 class="section-title">Certifié, <span class="stroke-lime">vérifiable</span></h2>
-      <p class="section-sub">Certificats ajoutés depuis ton espace administrateur et stockés dans ta base Neon.</p>
+      <div class="section-header">
+        <span class="mono-badge">[ 03 — CERTIFICATIONS ]</span>
+        <h2>Certificats <span class="text-cobalt">Obtenus</span></h2>
+        <p>Documents et attestations affichés en grand format depuis l'espace administrateur.</p>
+      </div>
       <div id="certsGrid" class="certs-grid"></div>
     </section>
 
+    <!-- DIPLÔMES -->
     <section id="diplomes" class="section container">
-      <div class="section-kicker">04 / DIPLÔMES</div>
-      <h2 class="section-title">Parcours <span class="text-lime">académique.</span></h2>
+      <div class="section-header">
+        <span class="mono-badge">[ 04 — FORMATION ]</span>
+        <h2>Diplômes &amp; <span class="text-cobalt">Parcours</span></h2>
+      </div>
       <div id="diplomasGrid" class="certs-grid"></div>
     </section>
 
-    <section id="galerie" class="section container">
-      <div class="section-kicker">05 / PHOTOS PORTFOLIO</div>
-      <h2 class="section-title">Galerie <span class="stroke-lime">visuelle</span></h2>
-      <div id="photosGrid" class="photos-grid"></div>
-    </section>
-
+    <!-- CONTACT -->
     <section id="contact" class="section container">
-      <div class="contact-box">
-        <div class="contact-left">
-          <h2 class="contact-big">On construit <span class="text-pink">quelque chose ?</span></h2>
-          <p class="section-sub">Disponible pour un projet web, une application, une collaboration ou une mission.</p>
+      <div class="contact-panel">
+        <div class="contact-info">
+          <span class="mono-badge">[ 05 — CONTACT DIRECT ]</span>
+          <h2>Lançons votre <span class="text-cobalt">prochain projet.</span></h2>
+          <p>Disponible pour développement web, applications de bureau, bases de données ou collaborations techniques.</p>
 
-          <a href="tel:+23586265400" class="btn-lime full-btn">Appeler • +23586265400 ↗</a>
-          <a href="https://wa.me/23586265400" target="_blank" rel="noreferrer" class="contact-link-row">
-            <span>WhatsApp • +23586265400</span>
-            <span>↗</span>
-          </a>
-          <a href="https://github.com/kallibefalbogongnet1-eng/" target="_blank" rel="noreferrer" class="contact-link-row">
-            <span>GitHub • github.com/kallibefalbogongnet1-eng</span>
-            <span>↗</span>
-          </a>
-          <a href="https://www.linkedin.com/in/falbo-gongnet-kal-lib%C3%A9-52b09238b/" target="_blank" rel="noreferrer" class="contact-link-row">
-            <span>LinkedIn • Falbo Gongnet Kal-Libé</span>
-            <span>↗</span>
-          </a>
-          <a href="mailto:kallibefalbogongnet1@gmail.com" class="contact-link-row">
-            <span>Email • kallibefalbogongnet1@gmail.com</span>
-            <span>↗</span>
-          </a>
+          <div class="contact-channels">
+            <a href="tel:+23586265400" class="btn-cobalt full-btn">Appeler • +23586265400 ↗</a>
+            <a href="https://wa.me/23586265400" target="_blank" rel="noreferrer" class="channel-item">
+              <span>WhatsApp Direct</span><strong>+23586265400 ↗</strong>
+            </a>
+            <a href="https://github.com/kallibefalbogongnet1-eng/" target="_blank" rel="noreferrer" class="channel-item">
+              <span>GitHub</span><strong>@kallibefalbogongnet1-eng ↗</strong>
+            </a>
+            <a href="https://www.linkedin.com/in/falbo-gongnet-kal-lib%C3%A9-52b09238b/" target="_blank" rel="noreferrer" class="channel-item">
+              <span>LinkedIn</span><strong>Falbo Gongnet Kal-Libé ↗</strong>
+            </a>
+            <a href="mailto:kallibefalbogongnet1@gmail.com" class="channel-item">
+              <span>Gmail</span><strong>kallibefalbogongnet1@gmail.com ↗</strong>
+            </a>
+          </div>
         </div>
 
         <form id="contactForm" class="contact-form">
-          <label>NOM</label>
-          <input id="cName" type="text" placeholder="Votre nom" required />
-          <label>EMAIL</label>
-          <input id="cEmail" type="email" placeholder="vous@exemple.com" required />
-          <label>MESSAGE</label>
-          <textarea id="cMessage" rows="5" placeholder="Décrivez votre besoin ou votre projet..." required></textarea>
-          <button type="submit" class="btn-lime">Envoyer le message →</button>
+          <label>NOM COMPLET</label>
+          <input id="cName" type="text" placeholder="Ex: Marc Dupont" required />
+          <label>ADRESSE EMAIL</label>
+          <input id="cEmail" type="email" placeholder="contact@entreprise.com" required />
+          <label>VOTRE MESSAGE</label>
+          <textarea id="cMessage" rows="5" placeholder="Décrivez votre projet ou besoin technique..." required></textarea>
+          <button type="submit" class="btn-cobalt">Transmettre le message →</button>
           <p id="contactStatus" class="status-msg"></p>
         </form>
       </div>
     </section>
   </main>
 
-  <footer class="footer container">
-    <p>kallibe_ • Kal-Libe Falbo Gongnet • +23586265400</p>
-    <div class="footer-links">
-      <a href="https://github.com/kallibefalbogongnet1-eng/" target="_blank" rel="noreferrer">GitHub</a>
-      <a href="https://www.linkedin.com/in/falbo-gongnet-kal-lib%C3%A9-52b09238b/" target="_blank" rel="noreferrer">LinkedIn</a>
+  <!-- FOOTER DÉCORÉ AVEC ICÔNES -->
+  <footer class="footer-pro">
+    <div class="footer-inner container">
+      <div class="footer-brand">
+        <span class="brand-diamond">◆</span>
+        <div>
+          <strong>KAL-LIBE FALBO GONGNET</strong>
+          <p>Software Engineer • Node.js • PostgreSQL • Oracle • C++ • +23586265400</p>
+        </div>
+      </div>
+
+      <div class="footer-socials">
+        <a class="social-icon-btn wa" href="https://wa.me/23586265400" target="_blank" rel="noreferrer" aria-label="WhatsApp" title="WhatsApp">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M20.52 3.48A11.82 11.82 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.15 1.6 5.95L0 24l6.33-1.66a11.85 11.85 0 0 0 5.73 1.46h.01c6.56 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.48-8.42zM12.07 21.8h-.01a9.86 9.86 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.65-.24-.38a9.84 9.84 0 0 1-1.51-5.26c0-5.44 4.43-9.87 9.88-9.87 2.64 0 5.12 1.03 6.98 2.9a9.82 9.82 0 0 1 2.89 6.98c0 5.45-4.43 9.88-9.87 9.88zm5.41-7.39c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.95 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.05 1.02-1.05 2.5s1.07 2.9 1.22 3.1c.15.2 2.11 3.22 5.11 4.52.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.58-.09 1.76-.72 2.01-1.41.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35z"/>
+          </svg>
+        </a>
+
+        <a class="social-icon-btn li" href="https://www.linkedin.com/in/falbo-gongnet-kal-lib%C3%A9-52b09238b/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M19 3A2 2 0 0 1 21 5V19A2 2 0 0 1 19 21H5A2 2 0 0 1 3 19V5A2 2 0 0 1 5 3H19M18.5 18.5V13.2A3.26 3.26 0 0 0 15.24 9.94C14.39 9.94 13.4 10.46 12.92 11.24V10.13H10.13V18.5H12.92V13.57C12.92 12.8 13.54 12.17 14.31 12.17A1.4 1.4 0 0 1 15.71 13.57V18.5H18.5M6.88 8.56A1.68 1.68 0 0 0 8.56 6.88C8.56 5.95 7.81 5.19 6.88 5.19A1.69 1.69 0 0 0 5.19 6.88C5.19 7.81 5.95 8.56 6.88 8.56M8.27 18.5V10.13H5.5V18.5H8.27Z"/>
+          </svg>
+        </a>
+
+        <a class="social-icon-btn gm" href="mailto:kallibefalbogongnet1@gmail.com" aria-label="Gmail" title="Gmail">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+            <path d="M20 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/>
+          </svg>
+        </a>
+      </div>
     </div>
   </footer>
 
+  <!-- MODALE MOT DE PASSE ADMIN -->
   <div id="pinModal" class="modal hidden">
     <div class="modal-box">
-      <h3>Accès Administrateur</h3>
-      <p>Saisissez le mot de passe administrateur pour ouvrir le tableau de bord.</p>
+      <span class="mono-label">AUTH // ADMIN ACCESS</span>
+      <h3>Espace Administrateur</h3>
+      <p>Entrez le code d'accès pour gérer la photo du hero, les diplômes, certificats et apps.</p>
       <form id="pinForm">
-        <input id="pinInput" type="password" placeholder="Mot de passe admin" required />
+        <input id="pinInput" type="password" placeholder="Mot de passe" required />
         <div class="modal-actions">
-          <button type="submit" class="btn-lime">Entrer</button>
-          <button type="button" id="closePinModal" class="btn-outline">Annuler</button>
+          <button type="submit" class="btn-cobalt">Déverrouiller</button>
+          <button type="button" id="closePinModal" class="btn-steel">Fermer</button>
         </div>
       </form>
       <p id="pinError" class="error-msg"></p>
     </div>
   </div>
 
+  <!-- DASHBOARD ADMIN -->
   <section id="adminDashboard" class="admin-shell hidden">
     <aside class="admin-sidebar">
       <div>
-        <div class="admin-logo">◎ <span>KALLIBE Admin</span></div>
-        <p class="admin-sub">Tableau de bord Neon</p>
-        <ul class="admin-nav">
-          <li class="active">Dashboard</li>
-          <li>Diplômes</li>
-          <li>Certificats</li>
-          <li>Applications</li>
-          <li>Photos</li>
+        <div class="admin-logo">◆ <span>KAL-LIBE FALBO</span></div>
+        <p class="admin-sub">Console Neon PostgreSQL</p>
+        <ul class="admin-nav" id="adminSidebarNav">
+          <li class="active" data-admin-section="all">Dashboard</li>
+          <li data-admin-section="avatar">Photo Hero</li>
+          <li data-admin-section="diploma">Diplômes</li>
+          <li data-admin-section="certificate">Certificats</li>
+          <li data-admin-section="project">Applications</li>
         </ul>
       </div>
-      <button id="exitAdminBtn" type="button" class="btn-outline full-btn">Retour au portfolio</button>
+      <button id="exitAdminBtn" type="button" class="btn-steel full-btn">Quitter la console</button>
     </aside>
 
     <div class="admin-content">
       <div class="admin-header">
         <h2>Tableau de bord</h2>
-        <p>Compteur en direct de tes diplômes, certificats, applications et photos</p>
+        <p>Statistiques en direct de ton portfolio connecté à Neon</p>
       </div>
 
       <div class="kpi-row">
@@ -267,9 +305,9 @@
           <small>liens d'apps actifs</small>
         </div>
         <div class="kpi-box">
-          <span>Photos</span>
-          <strong id="kpiPhotos" class="c-purple">0</strong>
-          <small>photos portfolio</small>
+          <span>Total Éléments</span>
+          <strong id="kpiTotal" class="c-cyan">0</strong>
+          <small>dans Neon</small>
         </div>
       </div>
 
@@ -285,24 +323,24 @@
       </div>
 
       <div class="admin-card">
-        <h3>Ajouter un diplôme, certificat (depuis dossier), lien d'app ou photo</h3>
+        <h3>Ajouter ou mettre à jour dans Neon</h3>
         <form id="addItemForm" class="admin-form-grid">
           <div>
-            <label>Type d'élément</label>
+            <label>Catégorie</label>
             <select id="itemCategory" required>
+              <option value="avatar">Photo du Hero (cercle rotatif)</option>
               <option value="certificate">Certificat (fichier depuis dossier)</option>
               <option value="diploma">Diplôme (fichier depuis dossier)</option>
               <option value="project">Lien d'application / projet</option>
-              <option value="photo">Photo du portfolio</option>
             </select>
           </div>
           <div>
             <label>Titre</label>
-            <input id="itemTitle" type="text" placeholder="Ex: Certificat Python ou App Boutique" required />
+            <input id="itemTitle" type="text" placeholder="Ex: Photo Profil ou Certificat" required />
           </div>
           <div>
-            <label>Sous-titre / Institution / Stack</label>
-            <input id="itemSubtitle" type="text" placeholder="Ex: Cisco / Node.js + Neon" />
+            <label>Sous-titre / Organisation / Stack</label>
+            <input id="itemSubtitle" type="text" placeholder="Ex: Organisation ou Node.js + Neon" />
           </div>
 
           <div id="urlFieldGroup" class="hidden">
@@ -311,23 +349,34 @@
           </div>
 
           <div id="fileFieldGroup">
-            <label>Choisir un fichier depuis ton dossier (image ou PDF)</label>
+            <label>Fichier depuis ton dossier (Image ou PDF &lt; 3 Mo)</label>
             <input id="itemFile" type="file" accept="image/*,.pdf" />
           </div>
 
-          <div class="admin-submit-wrap">
-            <button type="submit" class="btn-lime">Ajouter à Neon</button>
+          <div>
+            <button type="submit" class="btn-cobalt">Enregistrer</button>
           </div>
         </form>
         <p id="adminFeedback" class="status-msg"></p>
       </div>
 
       <div class="admin-card">
-        <h3>Éléments enregistrés dans Neon</h3>
+        <h3>Base de données Neon — Éléments actifs</h3>
         <div id="adminItemsList" class="admin-list"></div>
       </div>
     </div>
   </section>
+
+  <!-- MODALE APERÇU DIPLÔME / CERTIFICAT -->
+  <div id="docPreviewModal" class="modal hidden">
+    <div class="preview-box">
+      <div class="preview-header">
+        <strong id="previewTitle">Document</strong>
+        <button type="button" id="closePreviewBtn" class="btn-steel">Fermer ✕</button>
+      </div>
+      <div id="previewContent" class="preview-media"></div>
+    </div>
+  </div>
 
   <script src="/app.js"></script>
 </body>

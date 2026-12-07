@@ -1,42 +1,65 @@
-﻿let clickCount = 0;
-let clickTimer = null;
-let adminPin = null;
-let state = { items: [], stats: { diplomas: 0, certificates: 0, projects: 0, photos: 0, total: 0 } };
+let adminPass = '';
+let portfolioData = {
+  items: [],
+  images: [],
+  heroImage: null,
+  stats: { diplomas: 0, certificates: 0, projects: 0, images: 0, total: 0 }
+};
 let lineChartInstance = null;
 let doughnutChartInstance = null;
 
-// Initialisation Three.js (particules & géométrie 3D réactives à la souris)
-(function initThreeScene() {
+// Sécurité côté client : blocage clic droit et raccourcis view-source / inspection
+(function initSecurityGuard() {
+  document.addEventListener('contextmenu', (e) => {
+    if (!e.target.closest('#adminDashboard')) {
+      e.preventDefault();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    const key = (e.key || '').toLowerCase();
+    const isCtrlOrMeta = e.ctrlKey || e.metaKey;
+    const isEditable = ['INPUT', 'TEXTAREA', 'SELECT'].includes((document.activeElement?.tagName || '').toUpperCase());
+
+    if (
+      e.key === 'F12' ||
+      (isCtrlOrMeta && e.shiftKey && ['i', 'j', 'c'].includes(key)) ||
+      (isCtrlOrMeta && ['u', 's'].includes(key)) ||
+      (isCtrlOrMeta && key === 'c' && !isEditable)
+    ) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  });
+})();
+
+(function initThree() {
   const canvas = document.getElementById('threeCanvas');
   if (!canvas || !window.THREE) return;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
-  camera.position.z = 32;
-
   const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-  const count = 450;
-  const positions = new Float32Array(count * 3);
-  for (let i = 0; i < count * 3; i += 3) {
-    positions[i] = (Math.random() - 0.5) * 80;
-    positions[i + 1] = (Math.random() - 0.5) * 60;
-    positions[i + 2] = (Math.random() - 0.5) * 50;
-  }
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+  camera.position.z = 5;
 
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-  const mat = new THREE.PointsMaterial({ color: 0xc6f000, size: 0.28, transparent: true, opacity: 0.65 });
-  const points = new THREE.Points(geo, mat);
+  const count = 650;
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count * 3; i++) {
+    positions[i] = (Math.random() - 0.5) * 14;
+  }
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const material = new THREE.PointsMaterial({ color: 0x38bdf8, size: 0.035, transparent: true, opacity: 0.7 });
+  const points = new THREE.Points(geometry, material);
   scene.add(points);
 
   let mouseX = 0;
   let mouseY = 0;
   window.addEventListener('mousemove', (e) => {
-    mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
-    mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
+    mouseX = (e.clientX / window.innerWidth - 0.5) * 0.6;
+    mouseY = (e.clientY / window.innerHeight - 0.5) * 0.6;
   });
 
   window.addEventListener('resize', () => {
@@ -47,97 +70,401 @@ let doughnutChartInstance = null;
 
   function animate() {
     requestAnimationFrame(animate);
-    points.rotation.y += 0.0012 + mouseX * 0.0015;
-    points.rotation.x += 0.0007 - mouseY * 0.0012;
+    points.rotation.y += 0.0012 + mouseX * 0.01;
+    points.rotation.x += 0.0006 + mouseY * 0.01;
     renderer.render(scene, camera);
   }
   animate();
 })();
 
-// Animations GSAP
-if (window.gsap) {
-  gsap.registerPlugin(ScrollTrigger);
-  gsap.from('.hero-left > *', { y: 24, opacity: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' });
-  gsap.from('.avatar-ring', { scale: 0.88, opacity: 0, duration: 0.85, ease: 'power3.out' });
-  gsap.utils.toArray('.section').forEach((sec) => {
-    gsap.from(sec, {
-      y: 28,
-      opacity: 0,
-      duration: 0.65,
-      ease: 'power2.out',
-      scrollTrigger: { trigger: sec, start: 'top 84%', once: true }
-    });
+function initGsap() {
+  if (!window.gsap) return;
+  if (window.ScrollTrigger) gsap.registerPlugin(ScrollTrigger);
+  gsap.from('.hero-left > *', {
+    y: 22,
+    opacity: 0,
+    duration: 0.75,
+    stagger: 0.1,
+    ease: 'power3.out',
+    clearProps: 'transform'
+  });
+  gsap.from('.orbit-card', {
+    scale: 0.96,
+    opacity: 0,
+    duration: 0.8,
+    delay: 0.15,
+    ease: 'power3.out',
+    clearProps: 'transform'
   });
 }
 
-// Déclencheur 3 clics sur kallibe_ dans la navbar
-const triggerBtn = document.getElementById('kallibeTrigger');
+const kallibeTrigger = document.getElementById('kallibeTrigger');
 const pinModal = document.getElementById('pinModal');
 const pinForm = document.getElementById('pinForm');
 const pinInput = document.getElementById('pinInput');
 const pinError = document.getElementById('pinError');
 const closePinModal = document.getElementById('closePinModal');
-
 const portfolioView = document.getElementById('portfolioView');
 const adminDashboard = document.getElementById('adminDashboard');
 const exitAdminBtn = document.getElementById('exitAdminBtn');
 
-const itemCategory = document.getElementById('itemCategory');
-const urlFieldGroup = document.getElementById('urlFieldGroup');
-const fileFieldGroup = document.getElementById('fileFieldGroup');
-const addItemForm = document.getElementById('addItemForm');
-const adminFeedback = document.getElementById('adminFeedback');
+let clickCount = 0;
+let clickTimer = null;
 
-triggerBtn.addEventListener('click', () => {
+kallibeTrigger?.addEventListener('click', () => {
   clickCount += 1;
   clearTimeout(clickTimer);
-  clickTimer = setTimeout(() => { clickCount = 0; }, 750);
-
+  clickTimer = setTimeout(() => { clickCount = 0; }, 700);
   if (clickCount >= 3) {
     clickCount = 0;
     pinError.textContent = '';
     pinInput.value = '';
     pinModal.classList.remove('hidden');
-    pinInput.focus();
+    setTimeout(() => pinInput.focus(), 50);
   }
 });
 
-closePinModal.addEventListener('click', () => pinModal.classList.add('hidden'));
+closePinModal?.addEventListener('click', () => pinModal.classList.add('hidden'));
 
-pinForm.addEventListener('submit', async (e) => {
+pinForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
-  const pin = pinInput.value.trim();
-  const res = await fetch('/api/admin/login', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ pin })
-  });
-  if (!res.ok) {
-    pinError.textContent = 'Mot de passe administrateur incorrect.';
-    return;
+  const candidate = pinInput.value.trim();
+  try {
+    const res = await fetch('/api/admin/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ pin: candidate, password: candidate })
+    });
+    if (!res.ok) {
+      pinError.textContent = 'Mot de passe incorrect.';
+      return;
+    }
+    adminPass = candidate;
+    pinModal.classList.add('hidden');
+    openAdminConsole();
+  } catch {
+    pinError.textContent = 'Erreur de connexion au serveur.';
   }
-  adminPin = pin;
-  pinModal.classList.add('hidden');
-  portfolioView.classList.add('hidden');
-  document.querySelector('.navbar').classList.add('hidden');
-  document.querySelector('.footer').classList.add('hidden');
-  adminDashboard.classList.remove('hidden');
-  renderAdmin();
 });
 
-exitAdminBtn.addEventListener('click', () => {
-  adminPin = null;
+function openAdminConsole() {
+  portfolioView.classList.add('hidden');
+  adminDashboard.classList.remove('hidden');
+  window.scrollTo(0, 0);
+  updateAdminUI();
+}
+
+exitAdminBtn?.addEventListener('click', () => {
   adminDashboard.classList.add('hidden');
   portfolioView.classList.remove('hidden');
-  document.querySelector('.navbar').classList.remove('hidden');
-  document.querySelector('.footer').classList.remove('hidden');
-  renderPublic();
+  loadPortfolio();
 });
 
-itemCategory.addEventListener('change', () => {
+function escapeHtml(str = '') {
+  return String(str).replace(/[&<>"']/g, (m) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[m]));
+}
+
+async function loadPortfolio() {
+  try {
+    const res = await fetch('/api/portfolio');
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erreur chargement');
+    portfolioData = data;
+    renderPublicPortfolio();
+    if (!adminDashboard.classList.contains('hidden')) {
+      updateAdminUI();
+    }
+  } catch (err) {
+    console.error(err);
+  }
+}
+
+window.__docStore = window.__docStore || {};
+function renderCredentialCards(list, badgeLabel, emptyText) {
+  if (!list.length) {
+    return `<p class="text-link">${emptyText}</p>`;
+  }
+  return list.map(doc => {
+    window.__docStore[doc.id] = doc;
+    const rawData = doc.url_or_data || '';
+    const isImg = rawData.startsWith('data:image');
+    const isPdf = rawData.startsWith('data:application/pdf') || (doc.file_name || '').toLowerCase().endsWith('.pdf');
+    const issuer = doc.subtitle || 'ATTESTATION OFFICIELLE';
+
+    let viewerHtml = '';
+    if (isImg) {
+      viewerHtml = `<div class="cert-large-viewer"><img src="${rawData}" alt="${escapeHtml(doc.title)}" onclick="openDocPreview(${doc.id})" /></div>`;
+    } else if (isPdf && rawData.startsWith('data:')) {
+      viewerHtml = `<div class="cert-large-viewer"><iframe src="${rawData}" title="${escapeHtml(doc.title)}"></iframe></div>`;
+    } else if (rawData.startsWith('http')) {
+      viewerHtml = `<div class="cert-large-viewer"><iframe src="${escapeHtml(rawData)}" title="${escapeHtml(doc.title)}"></iframe></div>`;
+    } else {
+      viewerHtml = `<div class="cert-large-viewer" style="padding:18px;font-size:0.88rem;color:#334155;">Fichier : ${escapeHtml(doc.file_name || doc.title)}</div>`;
+    }
+
+    return `
+      <article class="cert-large-card">
+        <div class="cert-large-top">
+          <div>
+            <div class="cert-large-org">${escapeHtml(issuer)}</div>
+            <div class="cert-large-title">${escapeHtml(doc.title)}</div>
+            <div class="cert-large-holder">Kal-Libe Falbo Gongnet</div>
+          </div>
+          <span class="cert-large-badge">${escapeHtml(badgeLabel)}</span>
+        </div>
+        ${viewerHtml}
+        <div class="cert-large-footer">
+          <span>${escapeHtml(doc.file_name || 'Document officiel')}</span>
+          <div class="cert-large-actions">
+            <button type="button" onclick="openDocPreview(${doc.id})">Plein écran ↗</button>
+            <a class="secondary-dl" href="${rawData}" download="${escapeHtml(doc.file_name || doc.title)}">Télécharger</a>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join('');
+}
+
+function renderPublicPortfolio() {
+  const { items, heroImage, stats } = portfolioData;
+
+  const heroAvatar = document.getElementById('heroAvatar');
+  if (heroAvatar) {
+    if (heroImage?.image_data) {
+      heroAvatar.src = heroImage.image_data;
+      heroAvatar.alt = heroImage.title || 'Kal-Libe Falbo Gongnet';
+      heroAvatar.style.display = 'block';
+    } else {
+      heroAvatar.removeAttribute('src');
+      heroAvatar.style.display = 'none';
+    }
+  }
+
+  document.getElementById('heroCountProjects').textContent = `${stats.projects} projet${stats.projects > 1 ? 's' : ''}`;
+  document.getElementById('heroCountCerts').textContent = `${stats.certificates + stats.diplomas} validé${(stats.certificates + stats.diplomas) > 1 ? 's' : ''}`;
+
+  const projects = items.filter(i => i.category === 'project');
+  const projectsGrid = document.getElementById('projectsGrid');
+  projectsGrid.innerHTML = projects.length
+    ? projects.map((p, idx) => `
+        <article class="project-card">
+          <div>
+            <div class="project-num">0${idx + 1}</div>
+            <h3>${escapeHtml(p.title)}</h3>
+            <p>${escapeHtml(p.subtitle || 'Application web')}</p>
+          </div>
+          <a class="project-link" href="${escapeHtml(p.url_or_data)}" target="_blank" rel="noreferrer">Ouvrir l’application ↗</a>
+        </article>
+      `).join('')
+    : `<div class="project-card"><p>Ajoute tes liens d’applications depuis l’espace administrateur (3 clics sur KAL-LIBE FALBO).</p></div>`;
+
+  const certs = items.filter(i => i.category === 'certificate');
+  document.getElementById('certsGrid').innerHTML = renderCredentialCards(
+    certs,
+    'CERTIFICAT',
+    'Ajoute tes certificats depuis ton dossier dans l’espace admin.'
+  );
+
+  const diplomas = items.filter(i => i.category === 'diploma');
+  document.getElementById('diplomasGrid').innerHTML = renderCredentialCards(
+    diplomas,
+    'DIPLÔME',
+    'Ajoute tes diplômes depuis ton dossier dans l’espace admin.'
+  );
+}
+
+window.openDocPreview = function(id) {
+  const doc = window.__docStore && window.__docStore[id];
+  if (!doc) return;
+  const modal = document.getElementById('docPreviewModal');
+  const titleEl = document.getElementById('previewTitle');
+  const contentEl = document.getElementById('previewContent');
+  titleEl.textContent = `${doc.title}${doc.subtitle ? ' — ' + doc.subtitle : ''}`;
+  if (doc.url_or_data.startsWith('data:image')) {
+    contentEl.innerHTML = `<img src="${doc.url_or_data}" alt="${escapeHtml(doc.title)}" />`;
+  } else {
+    contentEl.innerHTML = `<iframe src="${doc.url_or_data}" title="${escapeHtml(doc.title)}"></iframe>`;
+  }
+  modal.classList.remove('hidden');
+};
+
+document.getElementById('closePreviewBtn')?.addEventListener('click', () => {
+  document.getElementById('docPreviewModal')?.classList.add('hidden');
+});
+document.getElementById('docPreviewModal')?.addEventListener('click', (e) => {
+  if (e.target.id === 'docPreviewModal') {
+    e.target.classList.add('hidden');
+  }
+});
+
+function updateAdminUI() {
+  const { items, images, stats } = portfolioData;
+  document.getElementById('kpiDiplomas').textContent = stats.diplomas;
+  document.getElementById('kpiCerts').textContent = stats.certificates;
+  document.getElementById('kpiProjects').textContent = stats.projects;
+  document.getElementById('kpiTotal').textContent = stats.total + stats.images;
+
+  const allRows = [
+    ...images.map(img => ({
+      id: img.id,
+      source: 'images',
+      categoryKey: img.slot === 'hero' ? 'avatar' : 'photo',
+      label: `[IMAGE / ${img.slot.toUpperCase()}] ${img.title}`,
+      sub: img.file_name || 'Stockée dans portfolio_images'
+    })),
+    ...items.map(item => ({
+      id: item.id,
+      source: 'items',
+      categoryKey: item.category,
+      label: `[${item.category.toUpperCase()}] ${item.title}`,
+      sub: item.subtitle || item.file_name || item.url_or_data.slice(0, 70)
+    }))
+  ];
+  const combined = filterVal === 'all'
+    ? allRows
+    : allRows.filter(r => r.categoryKey === filterVal);
+
+  const filterVal = typeof activeAdminFilter !== 'undefined' ? activeAdminFilter : 'all';
+  const listEl = document.getElementById('adminItemsList');
+  listEl.innerHTML = combined.length
+    ? combined.map(row => `
+        <div class="admin-item-row">
+          <div>
+            <strong>${escapeHtml(row.label)}</strong>
+            <div style="color:#94a3b8;font-size:0.82rem;">${escapeHtml(row.sub)}</div>
+          </div>
+          <button class="btn-danger" data-delete-id="${row.id}" data-delete-source="${row.source}">Supprimer</button>
+        </div>
+      `).join('')
+    : `<p style="color:#94a3b8;">Aucun élément enregistré pour le moment.</p>`;
+
+  listEl.querySelectorAll('[data-delete-id]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const id = Number(btn.getAttribute('data-delete-id'));
+      const source = btn.getAttribute('data-delete-source') || 'items';
+      const feedbackEl = document.getElementById('adminFeedback');
+      btn.disabled = true;
+      btn.textContent = '...';
+      try {
+        const res = await fetch(`/api/admin/items/${id}?source=${encodeURIComponent(source)}`, {
+          method: 'DELETE',
+          headers: { 'x-admin-pin': adminPass, 'x-admin-pass': adminPass }
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          throw new Error(data.error || 'Échec de la suppression');
+        }
+        if (source === 'images') {
+          portfolioData.images = (portfolioData.images || []).filter(img => Number(img.id) !== id);
+          if (portfolioData.heroImage && Number(portfolioData.heroImage.id) === id) {
+            portfolioData.heroImage = portfolioData.images.find(img => img.slot === 'hero') || portfolioData.images[0] || null;
+          }
+          portfolioData.stats.images = portfolioData.images.length;
+        } else {
+          const removed = (portfolioData.items || []).find(it => Number(it.id) === id);
+          portfolioData.items = (portfolioData.items || []).filter(it => Number(it.id) !== id);
+          portfolioData.stats.total = portfolioData.items.length;
+          if (removed?.category === 'diploma') portfolioData.stats.diplomas = Math.max(0, portfolioData.stats.diplomas - 1);
+          if (removed?.category === 'certificate') portfolioData.stats.certificates = Math.max(0, portfolioData.stats.certificates - 1);
+          if (removed?.category === 'project') portfolioData.stats.projects = Math.max(0, portfolioData.stats.projects - 1);
+        }
+        renderPublicPortfolio();
+        updateAdminUI();
+        if (feedbackEl) {
+          feedbackEl.style.color = '#34d399';
+          feedbackEl.textContent = 'Élément supprimé avec succès.';
+        }
+        await loadPortfolio();
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = 'Supprimer';
+        if (feedbackEl) {
+          feedbackEl.style.color = '#f87171';
+          feedbackEl.textContent = err.message;
+        }
+      }
+    });
+  });
+
+  renderCharts(stats);
+}
+
+function renderCharts(stats) {
+  if (!window.Chart) return;
+  const lineCtx = document.getElementById('lineChart')?.getContext('2d');
+  const doughnutCtx = document.getElementById('doughnutChart')?.getContext('2d');
+  if (!lineCtx || !doughnutCtx) return;
+
+  if (lineChartInstance) lineChartInstance.destroy();
+  if (doughnutChartInstance) doughnutChartInstance.destroy();
+
+  const total = stats.total + stats.images;
+  lineChartInstance = new Chart(lineCtx, {
+    type: 'line',
+    data: {
+      labels: ['Juil', 'Août', 'Sept', 'Oct', 'Nov', 'Déc'],
+      datasets: [{
+        label: 'Éléments cumulés',
+        data: [
+          Math.max(0, total - 4),
+          Math.max(0, total - 3),
+          Math.max(0, total - 2),
+          Math.max(0, total - 1),
+          total,
+          total
+        ],
+        borderColor: '#38bdf8',
+        backgroundColor: 'rgba(56, 189, 248, 0.14)',
+        tension: 0.35,
+        fill: true
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#cbd5e1' } } },
+      scales: {
+        x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } },
+        y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(148,163,184,0.1)' } }
+      }
+    }
+  });
+
+  doughnutChartInstance = new Chart(doughnutCtx, {
+    type: 'doughnut',
+    data: {
+      labels: ['Diplômes', 'Certificats', 'Applications', 'Images'],
+      datasets: [{
+        data: [stats.diplomas, stats.certificates, stats.projects, stats.images],
+        backgroundColor: ['#10b981', '#2563eb', '#f59e0b', '#38bdf8'],
+        borderWidth: 0
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { labels: { color: '#cbd5e1' } } }
+    }
+  });
+}
+
+const itemCategory = document.getElementById('itemCategory');
+const urlFieldGroup = document.getElementById('urlFieldGroup');
+const fileFieldGroup = document.getElementById('fileFieldGroup');
+const itemUrl = document.getElementById('itemUrl');
+const itemFile = document.getElementById('itemFile');
+const addItemForm = document.getElementById('addItemForm');
+const adminFeedback = document.getElementById('adminFeedback');
+
+itemCategory?.addEventListener('change', () => {
   const isProject = itemCategory.value === 'project';
   urlFieldGroup.classList.toggle('hidden', !isProject);
   fileFieldGroup.classList.toggle('hidden', isProject);
+  if (itemCategory.value === 'avatar') {
+    itemFile.setAttribute('accept', 'image/*');
+  } else {
+    itemFile.setAttribute('accept', 'image/*,.pdf');
+  }
 });
 
 function readFileAsDataUrl(file) {
@@ -149,214 +476,107 @@ function readFileAsDataUrl(file) {
   });
 }
 
-addItemForm.addEventListener('submit', async (e) => {
+addItemForm?.addEventListener('submit', async (e) => {
   e.preventDefault();
+  adminFeedback.style.color = '#38bdf8';
   adminFeedback.textContent = 'Enregistrement dans Neon...';
 
   const category = itemCategory.value;
   const title = document.getElementById('itemTitle').value.trim();
   const subtitle = document.getElementById('itemSubtitle').value.trim();
-  let urlOrData = '';
-  let fileName = null;
+  let url_or_data = '';
+  let file_name = null;
 
-  if (category === 'project') {
-    urlOrData = document.getElementById('itemUrl').value.trim();
-  } else {
-    const file = document.getElementById('itemFile').files[0];
-    if (!file) {
-      adminFeedback.textContent = 'Sélectionne un fichier depuis ton dossier.';
-      return;
-    }
-    fileName = file.name;
-    urlOrData = await readFileAsDataUrl(file);
-  }
-
-  const res = await fetch('/api/admin/items', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-admin-pin': adminPin },
-    body: JSON.stringify({ category, title, subtitle, url_or_data: urlOrData, file_name: fileName })
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    adminFeedback.textContent = data.error || 'Erreur d’enregistrement.';
-    return;
-  }
-
-  addItemForm.reset();
-  itemCategory.dispatchEvent(new Event('change'));
-  adminFeedback.textContent = 'Enregistré avec succès dans Neon !';
-  await loadPortfolio();
-  renderAdmin();
-});
-
-async function deleteItem(id) {
-  await fetch(`/api/admin/items/${id}`, {
-    method: 'DELETE',
-    headers: { 'x-admin-pin': adminPin }
-  });
-  await loadPortfolio();
-  renderAdmin();
-}
-
-function renderPublic() {
-  const projects = state.items.filter(i => i.category === 'project');
-  const certs = state.items.filter(i => i.category === 'certificate');
-  const diplomas = state.items.filter(i => i.category === 'diploma');
-  const photos = state.items.filter(i => i.category === 'photo');
-
-  document.getElementById('heroCountProjects').textContent = `${projects.length} projet(s)`;
-  document.getElementById('heroCountCerts').textContent = `${certs.length + diplomas.length} validé(s)`;
-
-  if (photos.length > 0 && photos[0].url_or_data.startsWith('data:image/')) {
-    document.getElementById('heroAvatar').src = photos[0].url_or_data;
-  }
-
-  document.getElementById('projectsGrid').innerHTML = projects.length
-    ? projects.map((p, idx) => `
-        <article class="project-card">
-          <div>
-            <div class="project-num">${String(idx + 1).padStart(2, '0')}</div>
-            <h3>${escapeHtml(p.title)}</h3>
-            <p>${escapeHtml(p.subtitle || 'Application web & logiciel')}</p>
-          </div>
-          <a class="project-link" href="${escapeHtml(p.url_or_data)}" target="_blank" rel="noreferrer">Ouvrir le projet ↗</a>
-        </article>
-      `).join('')
-    : '<p class="project-card"><p>Ajoute tes liens d’applications depuis le dashboard admin (3 clics sur <strong>kallibe_</strong>).</p></p>';
-
-  document.getElementById('certsGrid').innerHTML = certs.length
-    ? certs.map(c => renderDocCard(c, 'Certificat')).join('')
-    : '<p class="project-card"><p>Aucun certificat ajouté pour le moment.</p></p>';
-
-  document.getElementById('diplomasGrid').innerHTML = diplomas.length
-    ? diplomas.map(d => renderDocCard(d, 'Diplôme')).join('')
-    : '<p class="project-card"><p>Aucun diplôme ajouté pour le moment.</p></p>';
-
-  document.getElementById('photosGrid').innerHTML = photos.length
-    ? photos.map(ph => `
-        <figure class="photo-card">
-          <img src="${ph.url_or_data}" alt="${escapeHtml(ph.title)}" />
-          <figcaption><strong>${escapeHtml(ph.title)}</strong>${ph.subtitle ? ` — ${escapeHtml(ph.subtitle)}` : ''}</figcaption>
-        </figure>
-      `).join('')
-    : '<p class="project-card"><p>Ajoute des photos depuis ton dossier dans l’espace admin.</p></p>';
-}
-
-function renderDocCard(item, badge) {
-  const isImg = item.url_or_data.startsWith('data:image/');
-  return `
-    <article class="cert-card">
-      ${isImg ? `<img src="${item.url_or_data}" alt="${escapeHtml(item.title)}" />` : ''}
-      <div class="cert-body">
-        <small>${badge} • ${escapeHtml(item.subtitle || item.file_name || '')}</small>
-        <h3>${escapeHtml(item.title)}</h3>
-        <a href="${item.url_or_data}" download="${escapeHtml(item.file_name || item.title)}">Télécharger le fichier ↓</a>
-      </div>
-    </article>
-  `;
-}
-
-function renderAdmin() {
-  document.getElementById('kpiDiplomas').textContent = state.stats.diplomas;
-  document.getElementById('kpiCerts').textContent = state.stats.certificates;
-  document.getElementById('kpiProjects').textContent = state.stats.projects;
-  document.getElementById('kpiPhotos').textContent = state.stats.photos;
-
-  document.getElementById('adminItemsList').innerHTML = state.items.map(item => `
-    <div class="admin-item-row">
-      <div>
-        <strong>${escapeHtml(item.title)}</strong>
-        <small> — ${escapeHtml(item.category)} ${item.file_name ? `(${escapeHtml(item.file_name)})` : ''}</small>
-      </div>
-      <button class="btn-danger" onclick="deleteItem(${item.id})">Supprimer</button>
-    </div>
-  `).join('') || '<p>Aucun élément dans Neon.</p>';
-
-  renderCharts();
-}
-
-function renderCharts() {
-  const lineCtx = document.getElementById('lineChart').getContext('2d');
-  const doughnutCtx = document.getElementById('doughnutChart').getContext('2d');
-  if (lineChartInstance) lineChartInstance.destroy();
-  if (doughnutChartInstance) doughnutChartInstance.destroy();
-
-  const total = state.stats.total || 1;
-  lineChartInstance = new Chart(lineCtx, {
-    type: 'line',
-    data: {
-      labels: ['Juil.', 'Août', 'Sept.', 'Oct.', 'Nov.', 'Déc.'],
-      datasets: [{
-        label: 'Éléments cumulés',
-        data: [
-          Math.max(1, Math.round(total * 0.2)),
-          Math.max(1, Math.round(total * 0.35)),
-          Math.max(2, Math.round(total * 0.5)),
-          Math.max(2, Math.round(total * 0.7)),
-          Math.max(3, Math.round(total * 0.85)),
-          total
-        ],
-        borderColor: '#3b82f6',
-        backgroundColor: 'rgba(59, 130, 246, 0.2)',
-        fill: true,
-        tension: 0.35
-      }]
-    },
-    options: {
-      plugins: { legend: { labels: { color: '#e5e7eb' } } },
-      scales: { x: { ticks: { color: '#9ca3af' } }, y: { ticks: { color: '#9ca3af' } } }
-    }
-  });
-
-  doughnutChartInstance = new Chart(doughnutCtx, {
-    type: 'doughnut',
-    data: {
-      labels: ['Diplômes', 'Certificats', 'Applications', 'Photos'],
-      datasets: [{
-        data: [state.stats.diplomas, state.stats.certificates, state.stats.projects, state.stats.photos],
-        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b', '#a855f7'],
-        borderWidth: 0
-      }]
-    },
-    options: { plugins: { legend: { labels: { color: '#e5e7eb' } } } }
-  });
-}
-
-document.getElementById('contactForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const statusEl = document.getElementById('contactStatus');
-  statusEl.textContent = 'Envoi en cours...';
-  const res = await fetch('/api/contact', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      name: document.getElementById('cName').value.trim(),
-      email: document.getElementById('cEmail').value.trim(),
-      message: document.getElementById('cMessage').value.trim()
-    })
-  });
-  if (res.ok) {
-    e.target.reset();
-    statusEl.textContent = 'Message enregistré dans Neon ! Tu peux aussi écrire sur WhatsApp au +23586265400.';
-  } else {
-    statusEl.textContent = 'Erreur lors de l’envoi.';
-  }
-});
-
-function escapeHtml(str = '') {
-  return String(str)
-    .replaceAll('&', '&amp;')
-    .replaceAll('<', '&lt;')
-    .replaceAll('>', '&gt;')
-    .replaceAll('"', '&quot;');
-}
-
-async function loadPortfolio() {
   try {
-    const res = await fetch('/api/portfolio');
-    if (res.ok) state = await res.json();
-  } catch (_) {}
-  renderPublic();
-}
+    if (category === 'project') {
+      url_or_data = itemUrl.value.trim();
+      if (!url_or_data) throw new Error('Ajoute un lien URL valide.');
+    } else {
+      const file = itemFile.files[0];
+      if (!file) throw new Error('Choisis un fichier depuis ton dossier.');
+      if (file.size > 3 * 1024 * 1024) throw new Error('Fichier trop lourd (max 3 Mo).');
+      url_or_data = await readFileAsDataUrl(file);
+      file_name = file.name;
+    }
 
+    const res = await fetch('/api/admin/items', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-admin-pin': adminPass,
+        'x-admin-pass': adminPass
+      },
+      body: JSON.stringify({
+        category,
+        title,
+        subtitle,
+        url_or_data,
+        file_name,
+        slot: category === 'avatar' ? 'hero' : 'photo'
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Impossible d’enregistrer dans Neon.');
+
+    adminFeedback.style.color = '#34d399';
+    adminFeedback.textContent = category === 'avatar'
+      ? 'Photo du hero mise à jour dans portfolio_images (Neon) !'
+      : 'Enregistré avec succès dans Neon !';
+    addItemForm.reset();
+    itemCategory.dispatchEvent(new Event('change'));
+    await loadPortfolio();
+  } catch (err) {
+    adminFeedback.style.color = '#f87171';
+    adminFeedback.textContent = err.message;
+  }
+});
+
+const contactForm = document.getElementById('contactForm');
+const contactStatus = document.getElementById('contactStatus');
+contactForm?.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  contactStatus.textContent = 'Envoi en cours...';
+  const payload = {
+    name: document.getElementById('cName').value.trim(),
+    email: document.getElementById('cEmail').value.trim(),
+    message: document.getElementById('cMessage').value.trim()
+  };
+  try {
+    const res = await fetch('/api/contact', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Erreur envoi');
+    contactStatus.textContent = 'Message envoyé avec succès !';
+    contactForm.reset();
+  } catch (err) {
+    contactStatus.textContent = err.message;
+  }
+});
+
+initGsap();
 loadPortfolio();
+let activeAdminFilter = 'all';
+
+function initAdminSidebarNav() {
+  const navItems = document.querySelectorAll('#adminSidebarNav li[data-admin-section]');
+  const catSelect = document.getElementById('itemCategory');
+  navItems.forEach(li => {
+    li.style.cursor = 'pointer';
+    li.addEventListener('click', () => {
+      navItems.forEach(item => item.classList.remove('active'));
+      li.classList.add('active');
+      const section = li.getAttribute('data-admin-section') || 'all';
+      activeAdminFilter = section;
+      if (catSelect && section !== 'all') {
+        catSelect.value = section;
+        catSelect.dispatchEvent(new Event('change'));
+      }
+      updateAdminUI();
+    });
+  });
+}
+initAdminSidebarNav();
