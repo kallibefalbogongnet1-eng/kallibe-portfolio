@@ -481,22 +481,36 @@ addItemForm?.addEventListener('submit', async (e) => {
   adminFeedback.style.color = '#38bdf8';
   adminFeedback.textContent = 'Enregistrement dans Neon...';
 
-  const category = itemCategory.value;
-  const title = document.getElementById('itemTitle').value.trim();
-  const subtitle = document.getElementById('itemSubtitle').value.trim();
+  const category = (itemCategory?.value || '').trim();
+  const title = (document.getElementById('itemTitle')?.value || '').trim();
+  const subtitle = (document.getElementById('itemSubtitle')?.value || '').trim();
   let url_or_data = '';
   let file_name = null;
 
   try {
+    if (!category || !title) {
+      throw new Error('Renseigne au moins la catégorie et le titre.');
+    }
+
     if (category === 'project') {
-      url_or_data = itemUrl.value.trim();
-      if (!url_or_data) throw new Error('Ajoute un lien URL valide.');
+      url_or_data = (itemUrl?.value || '').trim();
+      if (!url_or_data) {
+        throw new Error('Ajoute un lien URL valide pour l’application.');
+      }
     } else {
-      const file = itemFile.files[0];
-      if (!file) throw new Error('Sélectionne d’abord un fichier (image ou PDF) avec Choisir un fichier.');
-      if (file.size > 3 * 1024 * 1024) throw new Error('Fichier trop lourd (max 3 Mo).');
-      url_or_data = await readFileAsDataUrl(file);
-      file_name = file.name;
+      const selectedFile = itemFile?.files && itemFile.files.length > 0 ? itemFile.files[0] : null;
+      if (!selectedFile) {
+        throw new Error('Sélectionne un fichier image ou PDF depuis ton dossier.');
+      }
+      if (selectedFile.size > 3 * 1024 * 1024) {
+        throw new Error('Fichier trop lourd (maximum 3 Mo).');
+      }
+      url_or_data = await readFileAsDataUrl(selectedFile);
+      file_name = selectedFile.name;
+    }
+
+    if (!url_or_data) {
+      throw new Error('Impossible de lire le fichier sélectionné.');
     }
 
     const res = await fetch('/api/admin/items', {
@@ -516,22 +530,23 @@ addItemForm?.addEventListener('submit', async (e) => {
       })
     });
 
-    const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Impossible d’enregistrer dans Neon.');
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(data.error || 'Impossible d’enregistrer dans Neon.');
+    }
 
     adminFeedback.style.color = '#34d399';
     adminFeedback.textContent = category === 'avatar'
-      ? 'Photo du hero mise à jour dans portfolio_images (Neon) !'
+      ? 'Photo du hero mise à jour dans Neon !'
       : 'Enregistré avec succès dans Neon !';
     addItemForm.reset();
     itemCategory.dispatchEvent(new Event('change'));
     await loadPortfolio();
   } catch (err) {
     adminFeedback.style.color = '#f87171';
-    adminFeedback.textContent = err.message;
+    adminFeedback.textContent = err.message || 'Erreur lors de l’enregistrement.';
   }
 });
-
 const contactForm = document.getElementById('contactForm');
 const contactStatus = document.getElementById('contactStatus');
 contactForm?.addEventListener('submit', async (e) => {
